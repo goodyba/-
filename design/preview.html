@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Засов — редакционная концепция</title>
+<style>
+  /* ==========================================================================
+     Концепция: «редакционный вестник» вместо неонового дашборда.
+     Правила: одна акцентная краска, бумажный фон, крупная типографика,
+     жёсткая сетка на 12 колонок, волосяные линии вместо теней и скруглений.
+     ========================================================================== */
+
+  :root {
+    --paper: #f4f1ea;
+    --ink: #14110d;
+    --ink-soft: #4a443b;
+    --rule: #d6d0c4;
+    --accent: #b3341f;      /* единственный цвет: сургучная краска */
+    --measure: 68ch;
+    --gap: clamp(16px, 2.2vw, 32px);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: clamp(16px, 1.05vw, 18px);
+    line-height: 1.55;
+    background-image: linear-gradient(to bottom, rgba(0,0,0,.02) 1px, transparent 1px);
+    background-size: 100% 3px;
+  }
+
+  /* --- Шапка: наборная строка, как в газете ------------------------------- */
+  .masthead {
+    border-bottom: 3px double var(--ink);
+    padding: calc(var(--gap) * 1.4) 0 calc(var(--gap) * .8);
+  }
+
+  .masthead-inner,
+  .grid,
+  .colophon {
+    width: min(1180px, 100% - var(--gap) * 2);
+    margin-inline: auto;
+  }
+
+  .kicker {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gap);
+    font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    font-size: .72rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: .6rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .kicker b { color: var(--accent); font-weight: 700; }
+
+  .wordmark {
+    margin: 0;
+    font-size: clamp(3rem, 11vw, 8.5rem);
+    line-height: .86;
+    letter-spacing: -.045em;
+    font-weight: 400;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+
+  .wordmark em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .deck {
+    margin: 1.1rem 0 0;
+    max-width: var(--measure);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  /* --- Сетка: 12 колонок, никаких карточек -------------------------------- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+    margin-top: calc(var(--gap) * 1.6);
+  }
+
+  .lead   { grid-column: 1 / span 7; }
+  .aside  { grid-column: 9 / span 4; }
+
+  .lead, .aside {
+    padding: calc(var(--gap) * 1.2) 0;
+  }
+
+  .lead { padding-right: var(--gap); border-right: 1px solid var(--rule); }
+  .aside { padding-left: var(--gap); }
+
+  h2 {
+    margin: 0 0 .8rem;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+    font-weight: 400;
+  }
+
+  h3 {
+    margin: 0 0 .4rem;
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-size: .74rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  p { margin: 0 0 1rem; max-width: var(--measure); }
+
+  /* Буквица — редакционный приём вместо иконок и эмодзи */
+  .lead > p:first-of-type::first-letter {
+    float: left;
+    font-size: 3.6em;
+    line-height: .82;
+    padding: .06em .1em 0 0;
+    color: var(--accent);
+  }
+
+  /* --- Числа и списки: табличная вёрстка ---------------------------------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-block: 1px solid var(--ink);
+    margin: 1.6rem 0;
+  }
+
+  .stat {
+    padding: .9rem .8rem .9rem 0;
+  }
+
+  .stat + .stat { border-left: 1px solid var(--rule); padding-left: .9rem; }
+
+  .stat b {
+    display: block;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat span {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .68rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .list { margin: 0; padding: 0; list-style: none; }
+
+  .list li {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr;
+    gap: .6rem;
+    padding: .7rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .list li:first-child { border-top: 1px solid var(--rule); }
+
+  .list .n {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .74rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .list strong { font-weight: 600; }
+  .list small { display: block; color: var(--ink-soft); font-size: .86em; }
+
+  /* --- Кнопка: прямоугольник с жирной рамкой, без градиента ---------------- */
+  .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.4rem; }
+
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .72rem 1.15rem;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .78rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, transform .15s ease;
+  }
+
+  .btn:hover { background: var(--accent); border-color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn--ghost { background: transparent; color: var(--ink); }
+  .btn--ghost:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* --- Подвал: колонтитул ------------------------------------------------ */
+  .colophon {
+    border-top: 3px double var(--ink);
+    margin-top: calc(var(--gap) * 1.6);
+    padding: 1.2rem 0 3rem;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--gap);
+    flex-wrap: wrap;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: .72rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* --- Мобильная версия: колонки складываются, линии остаются ------------- */
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .lead { grid-column: 1 / -1; border-right: 0; border-bottom: 1px solid var(--rule); padding-right: 0; }
+    .aside { grid-column: 1 / -1; padding-left: 0; }
+    .stats { grid-template-columns: 1fr; }
+    .stat + .stat { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; }
+    .wordmark { letter-spacing: -.03em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="kicker">
+      <span>Практическая безопасность · выпуск 01</span>
+      <span><b>30 вопросов</b> · 12 минут</span>
+    </div>
+
+    <h1 class="wordmark">Зас<em>о</em>в</h1>
+
+    <p class="deck">
+      Проверка цифровых привычек без паники и терминов: тридцать бытовых ситуаций,
+      честный результат и список того, что стоит закрыть в первую очередь.
+    </p>
+  </div>
+</header>
+
+<main class="grid">
+  <article class="lead">
+    <h2>Сначала — короткий разговор, потом — настройки</h2>
+
+    <p>
+      Большинство утечек начинается не со взлома, а с обычного письма, которое пришло
+      не вовремя. Тест разбирает тридцать таких ситуаций: что делать, если «банк»
+      просит подтвердить карту, зачем нужен менеджер паролей и почему инкогнито
+      не делает вас невидимым.
+    </p>
+
+    <p>
+      Вопросы без подвоха и без запугивания. После каждого ответа — короткое
+      объяснение, чтобы было понятно, почему именно так.
+    </p>
+
+    <div class="stats">
+      <div class="stat"><b>30</b><span>вопросов</span></div>
+      <div class="stat"><b>12</b><span>минут</span></div>
+      <div class="stat"><b>0</b><span>регистраций до старта</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="button">Начать проверку</button>
+      <button class="btn btn--ghost" type="button">Что внутри</button>
+    </div>
+  </article>
+
+  <aside class="aside">
+    <h3>В этом выпуске</h3>
+    <ul class="list">
+      <li>
+        <span class="n">01</span>
+        <span><strong>Письмо о блокировке карты</strong>
+        <small>Как отличить подделку за десять секунд</small></span>
+      </li>
+      <li>
+        <span class="n">02</span>
+        <span><strong>Парольная фраза</strong>
+        <small>Четыре слова вместо «Qwerty2024!»</small></span>
+      </li>
+      <li>
+        <span class="n">03</span>
+        <span><strong>Публичный Wi-Fi</strong>
+        <small>Что реально видит владелец точки</small></span>
+      </li>
+      <li>
+        <span class="n">04</span>
+        <span><strong>Код из СМС</strong>
+        <small>Почему его нельзя называть даже «сотруднику»</small></span>
+      </li>
+      <li>
+        <span class="n">05</span>
+        <span><strong>Цифровой след</strong>
+        <small>Что о вас знают по открытым источникам</small></span>
+      </li>
+    </ul>
+  </aside>
+</main>
+
+<footer class="colophon">
+  <span>Засов · проект о цифровых привычках</span>
+  <span>Без трекеров · без рекламы</span>
+</footer>
+
+</body>
+</html>

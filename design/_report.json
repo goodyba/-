@@ -1,0 +1,57 @@
+{
+ "register": {
+  "panel": true
+ },
+ "overflowMobile": {
+  "innerWidth": 390,
+  "docWidth": 390,
+  "offenders": []
+ },
+ "overflowDesktop": {
+  "innerWidth": 1440,
+  "docWidth": 1440
+ },
+ "errors": [],
+ "shots": [
+  {
+   "name": "screen-auth",
+   "bytes": 134439
+  },
+  {
+   "name": "screen-register",
+   "bytes": 178915
+  },
+  {
+   "name": "screen-code",
+   "bytes": 215782
+  },
+  {
+   "name": "screen-dashboard",
+   "bytes": 215043
+  },
+  {
+   "name": "screen-quiz",
+   "bytes": 111194
+  },
+  {
+   "name": "screen-result",
+   "bytes": 156342
+  },
+  {
+   "name": "screen-registry",
+   "bytes": 780562
+  },
+  {
+   "name": "screen-forum",
+   "bytes": 259124
+  },
+  {
+   "name": "screen-mobile-dashboard",
+   "bytes": 168697
+  },
+  {
+   "name": "screen-mobile-forum",
+   "bytes": 184849
+  }
+ ]
+}
