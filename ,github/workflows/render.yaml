@@ -1,0 +1,43 @@
+# Готовый деплой backend на Render (https://render.com).
+# 1. New → Blueprint → выберите репозиторий с этим файлом.
+# 2. Render сам создаст сервис «cybershield-api» из папки server/.
+# 3. В переменных окружения впишите SMTP_PASS (пароль приложения Gmail).
+# 4. Скопируйте адрес сервиса в config.js → apiBase.
+#
+# Важно: постоянный диск (disk) доступен только на платных тарифах Render.
+# На бесплатном тарифе база SQLite обнуляется при каждом перезапуске сервиса,
+# поэтому для реальных данных нужен либо диск, либо внешняя СУБД.
+
+services:
+  - type: web
+    name: cybershield-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: echo "зависимостей нет"
+    startCommand: node src/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOW_DEV_CODE
+        value: "0"
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        value: telebot02@gmail.com
+      - key: SMTP_FROM
+        value: telebot02@gmail.com
+      # Пароль приложения Google (16 символов). Вписать в панели Render.
+      - key: SMTP_PASS
+        sync: false
+      # Адрес сайта на GitHub Pages, чтобы работали запросы из браузера.
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: DB_PATH
+        value: /var/data/cybershield.db
+    disk:
+      name: cybershield-data
+      mountPath: /var/data
+      sizeGB: 1
