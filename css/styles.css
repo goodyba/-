@@ -65,9 +65,14 @@
   --measure: 68ch;
   --page: 1180px;
 
-  /* Шрифты */
-  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  /* Шрифты.
+     Golos Text — основной: русская гарнитура с живым рисунком, хорошо читается
+     в мелком кегле и не выглядит как типовой Inter/Roboto.
+     Prata — акцидентная антиква для заголовков: контрастная, с характером.
+     Mono оставлен только для кода, цифр и служебных значений. */
+  --font-ui: "Golos Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Prata", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-label: "Golos Text", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 
   /* Движение */
@@ -163,7 +168,7 @@ h2 {
 }
 
 h3 {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -181,6 +186,7 @@ strong {
   color: var(--ink);
 }
 
+/* Код и клавиши — единственные места, где моноширинный нужен по делу */
 code,
 kbd {
   font-family: var(--font-mono);
@@ -213,7 +219,7 @@ kbd {
 
 .card-kicker {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.68rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -225,7 +231,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.7rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -263,7 +269,7 @@ kbd {
 .system-strip {
   background: var(--ink);
   color: rgba(244, 241, 234, 0.72);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.66rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -347,7 +353,7 @@ kbd {
 }
 
 .brand-text small {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -369,7 +375,7 @@ kbd {
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   background: var(--surface);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -467,7 +473,7 @@ kbd {
 }
 
 .header-user-meta small {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -529,7 +535,7 @@ kbd {
   align-items: baseline;
   gap: var(--gap);
   flex-wrap: wrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -668,7 +674,7 @@ kbd {
 }
 
 .btn-copy small {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -776,7 +782,7 @@ kbd {
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   background: var(--surface);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -794,7 +800,7 @@ kbd {
 }
 
 .field label {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.66rem;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -871,7 +877,7 @@ kbd {
 }
 
 .field-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.06em;
   color: var(--ink-3);
@@ -1030,7 +1036,7 @@ kbd {
 }
 
 .hero-metrics span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1150,16 +1156,23 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  min-height: 38px;
+  gap: 0.45rem;
+  min-height: 40px;
   padding: 0.35rem 0.6rem;
   border: 0;
   border-radius: calc(var(--r-control) - 3px);
   background: transparent;
   color: var(--ink-2);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 500;
   transition: background var(--speed) var(--ease), color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
+}
+
+.auth-tab svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  opacity: 0.75;
 }
 
 .auth-tab.is-active {
@@ -1168,15 +1181,94 @@ kbd {
   box-shadow: var(--shadow-1);
 }
 
-.tab-index {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  color: var(--ink-3);
+.auth-tab.is-active svg {
+  opacity: 1;
+  color: var(--accent);
 }
 
-.auth-tab.is-active .tab-index {
-  color: var(--accent);
+/* Шаги регистрации: человеческий прогресс вместо «01 / 02» */
+.auth-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1.15rem;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-step {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.74rem;
+  color: var(--ink-3);
+  letter-spacing: 0.01em;
+}
+
+.auth-step + .auth-step::before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  margin-right: 0.1rem;
+  order: -1;
+}
+
+.auth-step.is-current,
+.auth-step.is-done {
+  color: var(--ink-2);
+}
+
+.auth-step.is-current {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.auth-step-dot {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 0.6rem;
+  color: transparent;
+}
+
+.auth-step.is-current .auth-step-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: 0 0 0 3px rgba(20, 17, 13, 0.08);
+}
+
+.auth-step.is-done .auth-step-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.auth-step.is-done .auth-step-dot::after {
+  content: "✓";
+  color: #fff;
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.auth-step.is-current .auth-step-dot::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.auth-step-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .auth-submit {
@@ -1206,9 +1298,33 @@ kbd {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.35rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.68rem;
   letter-spacing: 0.04em;
+}
+
+/* Сообщение о том, что backend не подключён */
+.server-notice {
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(168, 114, 31, 0.4);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-sm);
+  background: rgba(168, 114, 31, 0.07);
+}
+
+.server-notice strong {
+  display: block;
+  font-size: 0.84rem;
+  color: #6b470f;
+  margin-bottom: 0.2rem;
+}
+
+.server-notice p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #7c5416;
+  line-height: 1.45;
 }
 
 .admin-hint code {
@@ -1275,7 +1391,7 @@ kbd {
   border-radius: var(--r-pill);
   background: rgba(168, 114, 31, 0.1);
   color: #7c5416;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1303,7 +1419,7 @@ kbd {
 }
 
 .device-meta span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1328,7 +1444,7 @@ kbd {
   display: flex;
   justify-content: space-between;
   gap: 0.6rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1419,7 +1535,7 @@ kbd {
 }
 
 .profile-visual span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1473,7 +1589,7 @@ kbd {
 }
 
 .stat-copy > span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1515,7 +1631,7 @@ kbd {
   padding: 0 0.5rem;
   border: 1px solid var(--ink);
   border-radius: var(--r-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1555,7 +1671,7 @@ kbd {
 }
 
 .recent-result-main span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1563,7 +1679,7 @@ kbd {
 }
 
 .recent-item time {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.66rem;
   color: var(--ink-3);
   white-space: nowrap;
@@ -1617,7 +1733,7 @@ kbd {
 
 .security-item span {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1654,7 +1770,7 @@ kbd {
 }
 
 .security-log-item time {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   color: var(--ink-3);
   white-space: nowrap;
@@ -1684,7 +1800,7 @@ kbd {
 }
 
 .security-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.05em;
   color: var(--ink-3);
@@ -1714,7 +1830,7 @@ kbd {
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--ink);
   border-radius: var(--r-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1742,7 +1858,7 @@ kbd {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1775,7 +1891,7 @@ kbd {
 }
 
 .quiz-instruction {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1824,7 +1940,7 @@ kbd {
   flex: none;
   border: 1px solid var(--line);
   border-radius: 6px;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   color: var(--ink-3);
 }
@@ -1881,7 +1997,7 @@ kbd {
 }
 
 .keyboard-hint {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   color: var(--ink-3);
 }
@@ -1894,6 +2010,7 @@ kbd {
   border-bottom-width: 2px;
   border-radius: 5px;
   background: var(--surface);
+  font-family: var(--font-mono);
   font-size: 0.68rem;
   text-align: center;
   color: var(--ink-2);
@@ -1933,7 +2050,7 @@ kbd {
   padding-bottom: 0.7rem;
   margin-bottom: 1.2rem;
   border-bottom: 1px solid var(--line);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1999,7 +2116,7 @@ kbd {
 }
 
 .ring-center em {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-style: normal;
   font-size: 0.6rem;
   letter-spacing: 0.14em;
@@ -2025,7 +2142,7 @@ kbd {
   padding: 0.25rem 0.6rem;
   border-radius: var(--r-pill);
   border: 1px solid currentColor;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2068,7 +2185,7 @@ kbd {
 }
 
 .result-fraction span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2076,7 +2193,7 @@ kbd {
 }
 
 .result-save {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   letter-spacing: 0.04em;
   color: var(--ink-3);
@@ -2105,7 +2222,7 @@ kbd {
 }
 
 .recommendations-note {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   color: var(--ink-3);
@@ -2131,7 +2248,7 @@ kbd {
 }
 
 .recommendation-number {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
@@ -2202,7 +2319,7 @@ kbd {
 }
 
 .page-head-badge > span > span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2210,7 +2327,7 @@ kbd {
 }
 
 .page-head-badge small {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   color: var(--ink-3);
@@ -2285,7 +2402,7 @@ kbd {
 }
 
 .filter-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2323,13 +2440,13 @@ kbd {
 }
 
 .filter-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   opacity: 0.6;
 }
 
 .registry-view-note {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--ink-3);
@@ -2422,7 +2539,7 @@ kbd {
   padding: 0.16rem 0.5rem;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.58rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2490,7 +2607,7 @@ kbd {
   padding: 0.45rem 0.6rem;
   border-radius: var(--r-sm);
   background: var(--paper-deep);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.66rem;
   color: var(--ink-2);
   word-break: break-word;
@@ -2504,7 +2621,7 @@ kbd {
 }
 
 .threat-index {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   color: var(--ink-3);
@@ -2643,7 +2760,7 @@ kbd {
   border-radius: var(--r-pill);
   background: rgb(var(--cat) / 0.14);
   color: rgb(var(--cat) / 1);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.58rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2652,7 +2769,7 @@ kbd {
 }
 
 .forum-flag {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.58rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2749,7 +2866,7 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.66rem;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -2836,7 +2953,7 @@ kbd {
 }
 
 .thread-post-role {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.58rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2847,7 +2964,7 @@ kbd {
 }
 
 .thread-post-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   color: var(--ink-3);
   margin-left: auto;
@@ -2895,7 +3012,7 @@ kbd {
 }
 
 .admin-summary-item span {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.56rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2928,11 +3045,18 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+
+.admin-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
 }
 
 .live-dot {
@@ -2979,7 +3103,7 @@ kbd {
 .admin-table th {
   padding: 0.5rem 0.7rem 0.5rem 0;
   text-align: left;
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.58rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -3019,7 +3143,7 @@ kbd {
 
 .table-email,
 .table-date {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.72rem;
   color: var(--ink-2);
 }
@@ -3037,7 +3161,7 @@ kbd {
   padding: 0.15rem 0.45rem;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.6rem;
   font-variant-numeric: tabular-nums;
 }
@@ -3072,7 +3196,7 @@ kbd {
 }
 
 .no-results-text {
-  font-family: var(--font-mono);
+  font-family: var(--font-label);
   font-size: 0.64rem;
   color: var(--ink-3);
 }
@@ -3587,7 +3711,7 @@ kbd {
 
   .admin-table td::before {
     content: attr(data-label);
-    font-family: var(--font-mono);
+    font-family: var(--font-label);
     font-size: 0.58rem;
     letter-spacing: 0.09em;
     text-transform: uppercase;
