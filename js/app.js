@@ -689,16 +689,21 @@
       }
     ];
 
-    /* Аккаунт администратора по умолчанию — только для локального демо-режима.
-       В серверном режиме настоящий админ приходит из базы (env ADMIN_EMAIL). */
+    /* Учётная запись администратора для локального режима (без сервера).
+       По умолчанию её НЕТ: пароль не хранится в коде, иначе любой посетитель
+       открыл бы админку. Чтобы включить локальную админку, задайте в config.js
+       adminEmail и adminPassword (минимум 8 символов) — это удобно только для
+       отладки на своём компьютере, на публичном сайте так делать нельзя. */
     const ADMIN_CONFIG = window.CYBERSHIELD_CONFIG || {};
     const ADMIN = Object.freeze({
       name: ADMIN_CONFIG.adminName || 'Администратор',
-      email: ADMIN_CONFIG.adminEmail || 'admin@cyber.ru',
-      password: ADMIN_CONFIG.adminPassword || 'admin123',
+      email: String(ADMIN_CONFIG.adminEmail || '').trim().toLowerCase(),
+      password: String(ADMIN_CONFIG.adminPassword || ''),
       role: 'администратор'
     });
-    const ADMIN_EMAIL = ADMIN.email.trim().toLowerCase();
+    // Локальный админ существует только если оба поля заданы явно.
+    const ADMIN_ENABLED = Boolean(ADMIN.email && ADMIN.password.length >= 8);
+    const ADMIN_EMAIL = ADMIN_ENABLED ? ADMIN.email : '';
 
     const STORAGE_KEYS = Object.freeze({
       users: 'cybershield:users:v1',
@@ -1204,6 +1209,7 @@
         dom.adminEmpty = document.getElementById('adminEmpty');
         dom.adminTableWrap = document.getElementById('adminTableWrap');
         dom.adminUsersBody = document.getElementById('adminUsersBody');
+        dom.adminBackupButton = document.getElementById('adminBackupButton');
         dom.toastRegion = document.getElementById('toastRegion');
 
         // --- Подтверждение входа по коду ---
@@ -1290,7 +1296,7 @@
       function normalizeStoredUser(raw) {
         if (!raw || typeof raw !== 'object') return null;
         const email = normalizeEmail(raw.email);
-        if (!email || email === ADMIN_EMAIL || !isValidEmail(email)) return null;
+        if (!email || (ADMIN_ENABLED && email === ADMIN_EMAIL) || !isValidEmail(email)) return null;
         if (typeof raw.passwordHash !== 'string' || typeof raw.salt !== 'string') return null;
 
         let createdAt = new Date(raw.createdAt);
@@ -1317,9 +1323,10 @@
         return window.CYBERSHIELD_CONFIG || {};
       }
 
-      /* Демо-доступ администратора показываем только по явному разрешению. */
+      /* Демо-доступ администратора показываем только по явному разрешению
+         и только если он вообще включён (заданы adminEmail и adminPassword). */
       function adminHintAllowed() {
-        return siteConfig().showAdminHint === true;
+        return ADMIN_ENABLED && siteConfig().showAdminHint === true;
       }
 
       /* Служебные подписи о режиме работы (можно скрыть на публичном сайте). */
@@ -1466,10 +1473,9 @@
                   : [],
                 isAdmin: Boolean(entry.isAdmin)
               }));
-            const admin = state.users.find((entry) => entry.email === ADMIN_EMAIL);
-            state.users = admin && !mapped.some((entry) => entry.email === ADMIN_EMAIL)
-              ? [...mapped, admin]
-              : mapped;
+            // Администратор приходит в том же списке (isAdmin), отдельно его
+            // добавлять не нужно — email теперь задаётся только на сервере.
+            state.users = mapped;
           }
         } catch (error) {
           console.warn('CyberShield: список участников с сервера недоступен.', error);
@@ -1581,7 +1587,7 @@
           authValidationError('Пароли не совпадают.', dom.regPasswordConfirm);
           return;
         }
-        if (email === ADMIN_EMAIL) {
+        if (ADMIN_ENABLED && email === ADMIN_EMAIL) {
           authValidationError('Этот email зарезервирован для администратора.', dom.authEmail);
           return;
         }
@@ -1880,7 +1886,7 @@
           }
 
           const email = normalizeEmail(parsed.email);
-          if (parsed.isAdmin === true && email === ADMIN_EMAIL) {
+          if (parsed.isAdmin === true && ADMIN_ENABLED && email === ADMIN_EMAIL) {
             return { email, isAdmin: true };
           }
 
@@ -1930,7 +1936,7 @@
         if (state.session.isAdmin) {
           return {
             name: ADMIN.name,
-            email: ADMIN_EMAIL,
+            email: state.session.email || ADMIN_EMAIL,
             isAdmin: true,
             results: state.adminResults
           };
@@ -2203,6 +2209,29 @@
         }
       }
 
+      /* Прогресс регистрации: «Данные → Код из письма → Готово».
+         В режиме входа шаги не нужны — там всего одно действие. */
+      function updateAuthSteps(step) {
+        const list = document.getElementById('authSteps');
+        if (!list) return;
+
+        if (state.authMode !== 'register') {
+          list.hidden = true;
+          return;
+        }
+        list.hidden = false;
+
+        const order = ['form', 'verify', 'done'];
+        const current = order.indexOf(step);
+        list.querySelectorAll('.auth-step').forEach((item) => {
+          const index = order.indexOf(item.dataset.step);
+          item.classList.toggle('is-current', index === current);
+          item.classList.toggle('is-done', index < current);
+          if (index === current) item.setAttribute('aria-current', 'step');
+          else item.removeAttribute('aria-current');
+        });
+      }
+
       function setAuthMode(mode, options = {}) {
         if (!dom.authForm) return;
         const nextMode = mode === 'register' ? 'register' : 'login';
@@ -2240,8 +2269,11 @@
           const selected = tab.dataset.authMode === nextMode;
           tab.classList.toggle('is-active', selected);
           tab.setAttribute('aria-pressed', String(selected));
+          tab.setAttribute('aria-selected', String(selected));
           tab.disabled = state.authBusy;
         });
+
+        updateAuthSteps('form');
 
         if (options.focus !== false) {
           window.requestAnimationFrame(() => {
@@ -2311,7 +2343,7 @@
           authValidationError('Пароли не совпадают.', dom.regPasswordConfirm);
           return;
         }
-        if (email === ADMIN_EMAIL) {
+        if (ADMIN_ENABLED && email === ADMIN_EMAIL) {
           authValidationError('Этот email зарезервирован для администратора.', dom.authEmail);
           return;
         }
@@ -2407,7 +2439,7 @@
           await waitForPaint();
           let isAdmin = false;
 
-          if (email === ADMIN_EMAIL) {
+          if (ADMIN_ENABLED && email === ADMIN_EMAIL) {
             if (password !== ADMIN.password) {
               authValidationError('Неверный email или пароль.', dom.authPassword);
               return;
@@ -4447,6 +4479,7 @@
         if (dom.deviceCodeInput) {
           window.requestAnimationFrame(() => dom.deviceCodeInput.focus({ preventScroll: true }));
         }
+        updateAuthSteps('verify');
         showToast(
           isRegister
             ? 'Код отправлен на почту. Введите его, чтобы завершить регистрацию.'
@@ -4717,6 +4750,38 @@
         });
       }
 
+      /* Скачивает файл базы SQLite через /api/admin/backup. */
+      async function downloadDatabase() {
+        const user = getCurrentUser();
+        if (!user || !user.isAdmin) {
+          showToast('Скачивать базу может только администратор.', 'error');
+          return;
+        }
+        if (!isServerMode()) {
+          showToast('В локальном режиме базы нет: данные лежат в браузере.', 'warning');
+          return;
+        }
+
+        if (dom.adminBackupButton) dom.adminBackupButton.disabled = true;
+        try {
+          const file = await api().admin.backup();
+          const url = URL.createObjectURL(file.blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = file.filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          // Освобождаем память после старта скачивания.
+          window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`База сохранена: ${file.filename}`, 'success');
+        } catch (error) {
+          showToast(error.message || 'Не удалось скачать базу.', 'error');
+        } finally {
+          if (dom.adminBackupButton) dom.adminBackupButton.disabled = false;
+        }
+      }
+
       function renderAdminPanel() {
         const user = getCurrentUser();
         if (!user || !user.isAdmin) return;
@@ -4735,6 +4800,8 @@
 
         dom.adminEmpty.hidden = users.length > 0;
         dom.adminTableWrap.hidden = users.length === 0;
+        // Скачать базу можно только когда она есть на сервере.
+        if (dom.adminBackupButton) dom.adminBackupButton.hidden = !isServerMode();
 
         if (!users.length) {
           dom.adminUsersBody.innerHTML = '';
@@ -5154,6 +5221,11 @@
         });
 
         dom.threatForm.addEventListener('submit', handleThreatFormSubmit);
+
+        // Скачивание базы: доступно только в серверном режиме.
+        if (dom.adminBackupButton) {
+          dom.adminBackupButton.addEventListener('click', downloadDatabase);
+        }
         if (dom.registrySearch) {
           dom.registrySearch.addEventListener('input', () => {
             state.registrySearch = dom.registrySearch.value;
@@ -5233,6 +5305,28 @@
         if (demoNote) demoNote.hidden = !notes;
         if (dom.storageState) dom.storageState.hidden = !notes;
         if (dom.dashboardStorageWarning && !notes) dom.dashboardStorageWarning.hidden = true;
+
+        // Честно показываем, что сервер не подключён: иначе выглядит так,
+        // будто сайт «сломан» и работает только в браузере.
+        const serverNotice = document.getElementById('serverNotice');
+        const serverNoticeTitle = document.getElementById('serverNoticeTitle');
+        const serverNoticeText = document.getElementById('serverNoticeText');
+        if (serverNotice) {
+          serverNotice.hidden = serverMode || !notes;
+          if (!serverMode) {
+            const base = siteConfig().apiBase;
+            if (serverNoticeTitle) {
+              serverNoticeTitle.textContent = base
+                ? 'Сервер не отвечает'
+                : 'Сервер не подключён';
+            }
+            if (serverNoticeText) {
+              serverNoticeText.textContent = base
+                ? `Адрес API в config.js (${base}) не отвечает. Проверьте, что сервер запущен и доступен, либо уберите apiBase, чтобы работать локально.`
+                : 'Регистрация, вход и форум работают в этом браузере: письма не отправляются, данные не общие. Чтобы включить общую базу и коды на почту, укажите адрес API в config.js (apiBase).';
+            }
+          }
+        }
 
         // Тексты панели администратора: источник данных и пояснение об учётке.
         const adminLead = document.getElementById('adminLead');

@@ -258,6 +258,23 @@
       },
       security: function () {
         return request('/api/admin/security').then(function (r) { return r.log || []; });
+      },
+      /* Скачивание файла базы: ответ — не JSON, поэтому отдельный запрос. */
+      backup: function () {
+        var token = readToken();
+        var headers = token ? { Authorization: 'Bearer ' + token } : {};
+        return fetch(state.base + '/api/admin/backup', { headers: headers }).then(function (res) {
+          if (!res.ok) {
+            return res.json().catch(function () { return {}; }).then(function (payload) {
+              throw apiError(payload.error || 'Не удалось скачать базу', res.status, payload);
+            });
+          }
+          var disposition = res.headers.get('Content-Disposition') || '';
+          var match = /filename="([^"]+)"/.exec(disposition);
+          return res.blob().then(function (blob) {
+            return { blob: blob, filename: match ? match[1] : 'zassov.db' };
+          });
+        });
       }
     }
   };
